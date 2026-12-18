@@ -71,6 +71,8 @@ function AuthScreen({ mode, setMode, onAuthenticated }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [role, setRole] = useState('USER');
+  const [managerInvitationCode, setManagerInvitationCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -87,12 +89,22 @@ function AuthScreen({ mode, setMode, onAuthenticated }) {
       setError('Password must contain at least 8 characters.');
       return;
     }
+    if (register && role === 'MANAGER' && !managerInvitationCode.trim()) {
+      setError('A manager invitation code is required.');
+      return;
+    }
     setBusy(true);
     try {
       const result = await apiRequest(register ? '/api/auth/register' : '/api/auth/login', {
         method: 'POST',
         body: register
-          ? { fullName: fullName.trim(), email: email.trim(), password }
+          ? {
+              fullName: fullName.trim(),
+              email: email.trim(),
+              password,
+              role,
+              ...(role === 'MANAGER' ? { managerInvitationCode: managerInvitationCode.trim() } : {}),
+            }
           : { email: email.trim(), password },
       });
       onAuthenticated(result);
@@ -120,12 +132,40 @@ function AuthScreen({ mode, setMode, onAuthenticated }) {
           <div className="mobile-brand brand"><span className="brand-mark">S</span><span>slotwise</span></div>
           <p className="eyebrow">WELCOME</p>
           <h2>{register ? 'Create your account' : 'Sign in to continue'}</h2>
-          <p className="muted auth-description">{register ? 'Register as a user to discover and book available slots.' : 'Access your bookings and manage your schedule.'}</p>
+          <p className="muted auth-description">{register ? 'Create a user account or register as an approved manager.' : 'Access your bookings and manage your schedule.'}</p>
 
           <form onSubmit={submit} className="form-stack">
             {register && (
               <label className="field-label">Full name
                 <input value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" placeholder="Your full name" maxLength={120} required />
+              </label>
+            )}
+            {register && (
+              <label className="field-label">Account role
+                <select
+                  value={role}
+                  onChange={(e) => {
+                    setRole(e.target.value);
+                    setManagerInvitationCode('');
+                    setError('');
+                  }}
+                >
+                  <option value="USER">User</option>
+                  <option value="MANAGER">Manager</option>
+                </select>
+              </label>
+            )}
+            {register && role === 'MANAGER' && (
+              <label className="field-label">Manager invitation code
+                <input
+                  type="password"
+                  value={managerInvitationCode}
+                  onChange={(e) => setManagerInvitationCode(e.target.value)}
+                  autoComplete="off"
+                  placeholder="Enter the code provided by your administrator"
+                  maxLength={256}
+                  required
+                />
               </label>
             )}
             <label className="field-label">Email address
@@ -148,11 +188,11 @@ function AuthScreen({ mode, setMode, onAuthenticated }) {
 
           <div className="auth-switch">
             {register ? 'Already have an account?' : 'New to Slotwise?'}{' '}
-            <button className="text-button" type="button" onClick={() => { setError(''); setMode(register ? 'login' : 'register'); }}>
+            <button className="text-button" type="button" onClick={() => { setError(''); setRole('USER'); setManagerInvitationCode(''); setMode(register ? 'login' : 'register'); }}>
               {register ? 'Sign in' : 'Create account'}
             </button>
           </div>
-          <p className="auth-note">Manager accounts are provisioned by the system administrator. Use your assigned manager credentials to sign in.</p>
+          <p className="auth-note">User registration is open. Manager registration requires an invitation code issued by the system administrator. The backend verifies this code before granting manager access.</p>
         </div>
         <footer className="auth-footer">Slotwise · Slot Booking Management System</footer>
       </section>

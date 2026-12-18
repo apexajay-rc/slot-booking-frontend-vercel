@@ -19,7 +19,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .56; }
 
@@ -46,9 +46,10 @@ button:disabled { cursor: not-allowed; opacity: .56; }
 .auth-description { margin: 9px 0 29px; font-size: 13px; line-height: 1.65; }
 .form-stack { display: flex; flex-direction: column; gap: 16px; }
 .field-label { display: flex; flex-direction: column; gap: 8px; color: #35485a; font-size: 12px; font-weight: 700; }
-.field-label input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #dce4ea; border-radius: 8px; outline: 0; color: var(--ink); background: #fff; font-size: 13px; font-weight: 500; transition: border .15s, box-shadow .15s; }
+.field-label input, .field-label select { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #dce4ea; border-radius: 8px; outline: 0; color: var(--ink); background: #fff; font-size: 13px; font-weight: 500; transition: border .15s, box-shadow .15s; }
 .field-label input::placeholder { color: #a3afba; }
-.field-label input:focus { border-color: #4980a4; box-shadow: 0 0 0 3px rgba(52,113,153,.11); }
+.field-label input:focus, .field-label select:focus { border-color: #4980a4; box-shadow: 0 0 0 3px rgba(52,113,153,.11); }
+.field-label select { cursor: pointer; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 0 15px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 700; transition: background .15s, border .15s, transform .15s; }
 .button:not(:disabled):active { transform: translateY(1px); }
 .button-primary { color: #fff; background: var(--blue); }
